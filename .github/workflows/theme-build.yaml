@@ -1,0 +1,25 @@
+name: Theme music build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Apply patch
+        run: git apply --3way theme-music.patch
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version-file: .tools-versions
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jellyfin-theme-apk
+          path: app/build/**/*.apk
+          if-no-files-found: error
