@@ -17,7 +17,17 @@ jobs:
           distribution: temurin
           java-version-file: .tools-versions
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew assembleDebug
+      - name: Build with permanent key
+        env:
+          KEYSTORE: ${{ secrets.DEBUG_KEYSTORE }}
+        run: |
+          test -n "$KEYSTORE" || { echo "Secret DEBUG_KEYSTORE is missing"; exit 1; }
+          echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/theme.p12"
+          ./gradlew assembleDebug \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/theme.p12" \
+            -Pandroid.injected.signing.store.password=android \
+            -Pandroid.injected.signing.key.alias=androiddebugkey \
+            -Pandroid.injected.signing.key.password=android
       - uses: actions/upload-artifact@v7
         with:
           name: jellyfin-theme-apk
